@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cromila 🧶</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- THEME -->
+    <style>
+        :root {
+            --pink: #ffd6e8;
+            --yellow: #fff3b0;
+            --accent: #ff8fb1;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Poppins, system-ui;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(120deg, var(--pink), var(--yellow));
+        }
+
+        /* Top bar */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            background: var(--accent);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        /* Wishlist icon */
+        .wishlist-btn {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            font-size: 26px;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        /* Splash */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(120deg, var(--pink), var(--yellow));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            font-size: 2rem;
+        }
+
+        /* Layout */
+        #app {
+            padding: 30px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .category {
+            background: white;
+            width: 180px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .1);
+            font-size: 18px;
+        }
+
+        /* Products flexbox */
+        .products {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 260px;
+            background: white;
+            border-radius: 18px;
+            padding: 15px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .price {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .heart {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        ₹99 delivery charges • Free delivery on orders above ₹699
+    </div>
+
+
+    <div class="wishlist-btn" onclick="showWishlist()">❤️</div>
+
+    <!-- Splash -->
+    <div id="splash">
+        <div style="font-size:3rem">🧶</div>
+        <strong>Cromila</strong>
+        <small>handmade with love</small>
+    </div>
+
+    <div id="app"></div>
+
+    <!-- DATA -->
+    <script src="js/data.js"></script>
+
+    <!-- APP LOGIC -->
+    <script>
+        let wishlist = [];
+        let currentPage = "home";
+
+        /* Splash */
+        setTimeout(() => {
+            document.getElementById("splash").style.display = "none";
+            showHome();
+        }, 2000);
+
+        /* Pages */
+        function showHome() {
+            currentPage = "home";
+            document.getElementById("app").innerHTML = `
+    <h2 style="text-align:center">Categories</h2>
+    <div class="categories">
+      <div class="category" onclick="showCategory('bags')">👜 Bags</div>
+      <div class="category" onclick="showCategory('toys')">🧸 Toys</div>
+      <div class="category" onclick="showCategory('booties')">👣 Booties</div>
+    </div>
+  `;
+        }
+
+        function showCategory(cat) {
+            currentPage = cat;
+            document.getElementById("app").innerHTML = `
+    <span class="back-btn" onclick="showHome()">← Back</span>
+    <h2>${cat.charAt(0).toUpperCase() + cat.slice(1)}</h2>
+    <div class="products" id="productList"></div>
+  `;
+            renderProducts(DATA[cat]);
+        }
+
+        function showWishlist() {
+            document.getElementById("app").innerHTML = `
+    <span class="back-btn" onclick="showHome()">← Back</span>
+    <h2>My Wishlist ❤️</h2>
+    <div class="products" id="productList"></div>
+  `;
+            renderProducts(wishlist);
+        }
+
+        /* Render */
+        function renderProducts(items) {
+            const box = document.getElementById("productList");
+            box.innerHTML = "";
+
+            if (!items.length) {
+                box.innerHTML = "<p>No items here 🤍</p>";
+                return;
+            }
+
+            items.forEach(item => {
+                box.innerHTML += `
+      <div class="card">
+        <div class="heart" onclick='toggleWish(${JSON.stringify(item)})'>
+          ${isWishlisted(item.title) ? '❤️' : '🤍'}
+        </div>
+        <img src="${item.image}">
+        <h4>${item.title}</h4>
+        <p>${item.desc}</p>
+        <div class="price">₹${item.price}</div>
+      </div>
+    `;
+            });
+        }
+
+        /* Wishlist */
+        function toggleWish(item) {
+            const i = wishlist.findIndex(w => w.title === item.title);
+            if (i > -1) wishlist.splice(i, 1);
+            else wishlist.push(item);
+
+            if (currentPage === "wishlist") showWishlist();
+            else showCategory(currentPage);
+        }
+
+        function isWishlisted(title) {
+            return wishlist.some(w => w.title === title);
+        }
+    </script>
+
+</body>
+
+</html>
